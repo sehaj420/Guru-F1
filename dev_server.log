@@ -1,0 +1,14 @@
+
+> frk-app@0.1.0 dev
+> next dev
+
+  ▲ Next.js 14.2.35
+  - Local:        http://localhost:3000
+  - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 1754ms
+ ○ Compiling / ...
+ ✓ Compiled / in 6.4s (540 modules)
+ ✓ Compiled in 612ms (257 modules)
+ GET / 200 in 7118ms
