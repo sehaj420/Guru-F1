@@ -9,52 +9,19 @@ datasource db {
   provider = "sqlite"
 }
 
-model Production {
-  id        Int      @id @default(autoincrement())
-  date      DateTime @default(now())
-  batchNo   String   @unique
-  qtyKg     Float
-  qtyQtl    Float
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Buyer {
-  id        Int      @id @default(autoincrement())
-  name      String
-  type      String   // e.g., Private Millers, State Agencies, Government Procurement
-  sales     Sale[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Sale {
-  id           Int      @id @default(autoincrement())
-  date         DateTime @default(now())
-  buyerId      Int
-  buyer        Buyer    @relation(fields: [buyerId], references: [id])
-  qtyKg        Float
-  qtyQtl       Float
-  pricePerUnit Float
-  totalValue   Float
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-}
-
 model Expense {
   id          Int      @id @default(autoincrement())
   date        DateTime @default(now())
-  category    String   // e.g., Raw Materials, Electricity, Labor, Machine Maintenance
+  category    String
   amount      Float
   description String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
 
-model Inventory {
-  id            Int      @id @default(autoincrement())
-  totalStockKg  Float    @default(0)
-  totalStockQtl Float    @default(0)
-  capacityKg    Float    @default(0) // Warehouse storage capacity
-  updatedAt     DateTime @updatedAt
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

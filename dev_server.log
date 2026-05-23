@@ -4,11 +4,14 @@
 
   ▲ Next.js 14.2.35
   - Local:        http://localhost:3000
-  - Environments: .env
+  - Environments: .env.local, .env
 
  ✓ Starting...
- ✓ Ready in 1754ms
+ ✓ Ready in 1665ms
  ○ Compiling / ...
- ✓ Compiled / in 6.4s (540 modules)
- ✓ Compiled in 612ms (257 modules)
- GET / 200 in 7118ms
+ ✓ Compiled / in 5.4s (540 modules)
+ ✓ Compiled in 572ms (257 modules)
+ GET / 200 in 6017ms
+ ○ Compiling /expenses ...
+ ✓ Compiled /expenses in 2.6s (616 modules)
+ GET /expenses 200 in 2909ms
