@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
+import { motion } from "framer-motion";
+import { Plus, Calendar, DollarSign, Tag, FileText } from "lucide-react";
 
 type Category = {
   id: number;
@@ -12,11 +14,10 @@ export default function ExpenseForm({ onExpenseAdded }: { onExpenseAdded?: () =>
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Form state
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]); // Default to today
+  const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
 
   useEffect(() => {
     fetchCategories();
@@ -25,13 +26,9 @@ export default function ExpenseForm({ onExpenseAdded }: { onExpenseAdded?: () =>
   const fetchCategories = async () => {
     try {
       const { data, error } = await supabase.from("categories").select("*").order("name");
-      if (error) {
-        console.error("Error fetching categories:", error);
-      } else {
-        setCategories(data || []);
-      }
+      if (!error) setCategories(data || []);
     } catch (error) {
-      console.error("Error:", error);
+      console.error("Error fetching categories:", error);
     }
   };
 
@@ -51,18 +48,11 @@ export default function ExpenseForm({ onExpenseAdded }: { onExpenseAdded?: () =>
 
       if (error) throw error;
 
-      // Reset form
       setAmount("");
       setDescription("");
       setCategoryId("");
 
-      // Notify parent to refresh list
-      if (onExpenseAdded) {
-        onExpenseAdded();
-      }
-
-      // We'll dispatch a custom event to tell the table to refresh if not passing a callback
-      window.dispatchEvent(new Event("expense-added"));
+      if (onExpenseAdded) onExpenseAdded();
     } catch (error) {
       console.error("Error adding expense:", error);
       alert("Failed to add expense.");
@@ -72,94 +62,94 @@ export default function ExpenseForm({ onExpenseAdded }: { onExpenseAdded?: () =>
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white shadow-sm ring-1 ring-gray-900/5 sm:rounded-xl md:col-span-2">
-      <div className="px-4 py-6 sm:p-8">
-        <div className="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
-          <div className="sm:col-span-3">
-            <label htmlFor="amount" className="block text-sm font-medium leading-6 text-gray-900">
-              Amount ($)
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 sm:p-8 overflow-hidden"
+    >
+
+      <form onSubmit={handleSubmit} className="relative z-10 flex flex-col h-full justify-between">
+        <div className="space-y-6">
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+              <DollarSign className="h-3.5 w-3.5" /> Amount
             </label>
-            <div className="mt-2">
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span className="text-gray-500 sm:text-sm">$</span>
+              </div>
               <input
                 type="number"
-                name="amount"
-                id="amount"
                 step="0.01"
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 px-3"
+                className="w-full bg-white border border-gray-200 rounded-xl py-3 pl-8 pr-4 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                placeholder="0.00"
               />
             </div>
           </div>
 
-          <div className="sm:col-span-3">
-            <label htmlFor="date" className="block text-sm font-medium leading-6 text-gray-900">
-              Date
+          <div className="space-y-1.5">
+             <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+              <Tag className="h-3.5 w-3.5" /> Category
             </label>
-            <div className="mt-2">
-              <input
-                type="date"
-                name="date"
-                id="date"
-                required
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 px-3"
-              />
-            </div>
+            <select
+              required
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none"
+            >
+              <option value="" disabled>Select a category</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>{cat.name}</option>
+              ))}
+            </select>
           </div>
 
-          <div className="sm:col-span-4">
-            <label htmlFor="category" className="block text-sm font-medium leading-6 text-gray-900">
-              Category
+          <div className="space-y-1.5">
+             <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+              <Calendar className="h-3.5 w-3.5" /> Date
             </label>
-            <div className="mt-2">
-              <select
-                id="category"
-                name="category"
-                required
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:max-w-xs sm:text-sm sm:leading-6 pl-3"
-              >
-                <option value="" disabled>Select a category</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <input
+              type="date"
+              required
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+            />
           </div>
 
-          <div className="col-span-full">
-            <label htmlFor="description" className="block text-sm font-medium leading-6 text-gray-900">
-              Description
+          <div className="space-y-1.5">
+             <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+              <FileText className="h-3.5 w-3.5" /> Description
             </label>
-            <div className="mt-2">
-              <input
-                type="text"
-                name="description"
-                id="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 px-3"
-                placeholder="Optional description"
-              />
-            </div>
+            <textarea
+              rows={2}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none"
+              placeholder="What was this for?"
+            />
           </div>
+
         </div>
-      </div>
-      <div className="flex items-center justify-end gap-x-6 border-t border-gray-900/10 px-4 py-4 sm:px-8">
+
         <button
           type="submit"
           disabled={loading}
-          className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50"
+          className="mt-8 w-full group relative flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
         >
-          {loading ? "Saving..." : "Save Expense"}
+          {loading ? (
+             <div className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+          ) : (
+             <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
+          )}
+          {loading ? "Saving..." : "Add Expense"}
+
         </button>
-      </div>
-    </form>
+      </form>
+    </motion.div>
   );
 }

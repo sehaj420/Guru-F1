@@ -3,9 +3,9 @@
 import { useState } from "react";
 import ExpenseForm from "@/components/ExpenseForm";
 import ExpenseTable from "@/components/ExpenseTable";
+import { motion } from "framer-motion";
 
 export default function ExpensesPage() {
-  // Use a state variable to force a re-render of the table when a new expense is added
   const [refreshKey, setRefreshKey] = useState(0);
 
   const handleExpenseAdded = () => {
@@ -13,25 +13,33 @@ export default function ExpensesPage() {
   };
 
   return (
-    <div className="space-y-10">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900">Expenses</h2>
-        <p className="mt-1 text-sm text-gray-500">
-          Manage your business expenses and track spending categories.
-        </p>
-      </div>
+    <div className="space-y-8 pb-12">
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+      >
+        <div>
+          <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Expenses</h2>
+          <p className="mt-2 text-sm text-gray-500 max-w-2xl">
+            Manage your business expenses, track spending categories, and monitor your financial health in real-time.
+          </p>
+        </div>
+      </motion.div>
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
-        <div className="lg:col-span-1">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Add New Expense</h3>
-          <ExpenseForm onExpenseAdded={handleExpenseAdded} />
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 xl:gap-12">
+        <div className="lg:col-span-1 h-full">
+           <ExpenseForm onExpenseAdded={handleExpenseAdded} />
         </div>
 
-        <div className="lg:col-span-2">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Expense History</h3>
-          {/* Key forces the component to remount/re-fetch when an expense is added */}
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.1 }}
+          className="lg:col-span-2 h-full min-h-[500px]"
+        >
           <ExpenseTable key={refreshKey} />
-        </div>
+        </motion.div>
       </div>
     </div>
   );
